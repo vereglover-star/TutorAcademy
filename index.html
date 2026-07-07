@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Academy — Interactive Course</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0d1117">
+<style>
+:root{
+  --bg:#0d1117; --bg2:#161b22; --bg3:#21262d; --border:#30363d;
+  --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --accent2:#1f6feb;
+  --green:#3fb950; --red:#f85149; --gold:#d29922; --purple:#bc8cff;
+  --radius:10px;
+}
+/* light theme — toggled via body.light (🌓 button in sidebar) */
+body.light{
+  --bg:#f6f8fa; --bg2:#ffffff; --bg3:#eef1f4; --border:#d0d7de;
+  --text:#1f2328; --muted:#57606a; --accent:#0969da; --accent2:#0969da;
+  --green:#1a7f37; --red:#cf222e; --gold:#9a6700; --purple:#8250df;
+}
+body.light pre.ascii{background:#0d1117;color:#9ecbff} /* diagrams stay dark for contrast */
+body.light .chartbox{background:#0d1117}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.6;font-size:16px;transition:background .25s,color .25s}
+#app{display:flex;min-height:100vh}
+
+/* ---------- Sidebar ---------- */
+#sidebar{width:290px;min-width:290px;background:var(--bg2);border-right:1px solid var(--border);height:100vh;overflow-y:auto;position:sticky;top:0;padding:14px}
+#sidebar h1{font-size:19px;padding:6px 8px 2px;color:var(--accent)}
+#sidebar .tagline{font-size:12px;color:var(--muted);padding:0 8px 12px}
+.navtabs{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 12px}
+.navtab{flex:1 1 45%;text-align:center;padding:8px 4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;color:var(--text)}
+.navtab:hover{border-color:var(--accent)}
+.navtab.active{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.levelitem{padding:9px 10px;margin:3px 0;border-radius:8px;cursor:pointer;font-size:13.5px;display:flex;align-items:center;gap:8px;border:1px solid transparent}
+.levelitem:hover{background:var(--bg3)}
+.levelitem.active{background:var(--bg3);border-color:var(--accent)}
+.levelitem.locked{opacity:.45;cursor:not-allowed}
+.levelitem .num{background:var(--bg);border:1px solid var(--border);min-width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent)}
+.levelitem.done .num{background:var(--green);color:#04260c;border-color:var(--green)}
+.levelitem .pct{margin-left:auto;font-size:11px;color:var(--muted)}
+
+/* ---------- Main ---------- */
+#main{flex:1;padding:28px 36px;max-width:1000px;margin:0 auto}
+h2.pagetitle{font-size:26px;margin-bottom:4px}
+.pagesub{color:var(--muted);margin-bottom:22px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:18px}
+.card h3{margin-bottom:10px;font-size:19px}
+.card h4{margin:14px 0 6px;font-size:16px;color:var(--accent)}
+.btn{display:inline-block;background:var(--accent2);color:#fff;border:none;border-radius:8px;padding:10px 20px;font-size:15px;cursor:pointer;font-weight:600;margin:4px 6px 4px 0}
+.btn:hover{filter:brightness(1.15)}
+.btn.secondary{background:var(--bg3);border:1px solid var(--border);color:var(--text)}
+.btn.green{background:var(--green);color:#04260c}
+.btn.red{background:var(--red);color:#2b0503}
+.btn.small{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-right:6px}
+.pill.green{background:rgba(63,185,80,.15);color:var(--green)}
+.pill.red{background:rgba(248,81,73,.15);color:var(--red)}
+.pill.gold{background:rgba(210,153,34,.15);color:var(--gold)}
+.pill.blue{background:rgba(88,166,255,.15);color:var(--accent)}
+.pill.purple{background:rgba(188,140,255,.15);color:var(--purple)}
+
+/* ---------- Lesson content ---------- */
+.lesson-block{margin-bottom:16px}
+.lesson-block p{margin-bottom:10px}
+.lesson-block ul,.lesson-block ol{margin:8px 0 12px 24px}
+.lesson-block li{margin-bottom:5px}
+.lesson-block strong{color:#fff}
+.lesson-block code{background:var(--bg3);padding:2px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:14px;color:var(--gold)}
+.lesson-block h3{font-size:20px;margin:18px 0 8px;color:#fff}
+.lesson-block h4{font-size:16.5px;margin:16px 0 6px;color:var(--accent)}
+.callout{border-left:4px solid;border-radius:6px;padding:12px 16px;margin:14px 0;background:var(--bg3)}
+.callout.tip{border-color:var(--green)}
+.callout.warn{border-color:var(--red)}
+.callout.example{border-color:var(--gold)}
+.callout.story{border-color:var(--purple)}
+.callout .co-title{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.callout.tip .co-title{color:var(--green)}
+.callout.warn .co-title{color:var(--red)}
+.callout.example .co-title{color:var(--gold)}
+.callout.story .co-title{color:var(--purple)}
+pre.ascii{background:#0a0d12;border:1px solid var(--border);border-radius:8px;padding:14px;overflow-x:auto;font-family:Consolas,monospace;font-size:13px;line-height:1.35;color:#9ecbff;margin:12px 0}
+table.datatable{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+table.datatable th{background:var(--bg3);text-align:left;padding:8px 12px;border:1px solid var(--border);color:var(--accent)}
+table.datatable td{padding:8px 12px;border:1px solid var(--border)}
+.chartbox{background:#0a0d12;border:1px solid var(--border);border-radius:8px;padding:10px;margin:12px 0;text-align:center}
+.chartbox .cap{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+/* ---------- Quiz ---------- */
+.quizq{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.quizq .qtext{font-weight:600;margin-bottom:12px;font-size:15.5px}
+.quizq .qnum{color:var(--accent);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.opt{display:block;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:6px 0;cursor:pointer;color:var(--text);font-size:14.5px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.correct{border-color:var(--green);background:rgba(63,185,80,.12)}
+.opt.wrong{border-color:var(--red);background:rgba(248,81,73,.12)}
+.opt.reveal{border-color:var(--green)}
+.whybox{border-radius:8px;padding:10px 14px;margin-top:10px;font-size:14px;background:var(--bg2);border:1px solid var(--border)}
+.whybox.good{border-color:var(--green)}
+.whybox.bad{border-color:var(--red)}
+input.fillblank{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-size:15px;width:260px}
+.matchrow{display:flex;gap:10px;align-items:center;margin:6px 0}
+.matchrow .left{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px}
+.matchrow select{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:8px;font-size:14px;flex:1}
+.scorebar{height:10px;background:var(--bg3);border-radius:6px;overflow:hidden;margin:8px 0}
+.scorebar .fill{height:100%;background:var(--green);transition:width .4s}
+
+/* ---------- Flashcards ---------- */
+.flashcard{background:var(--bg2);border:2px solid var(--accent2);border-radius:14px;min-height:200px;display:flex;align-items:center;justify-content:center;padding:30px;font-size:19px;text-align:center;cursor:pointer;margin-bottom:14px;user-select:none}
+.flashcard .side-label{position:absolute;top:10px;left:14px;font-size:11px;color:var(--muted);text-transform:uppercase}
+.fc-wrap{position:relative}
+
+/* ---------- Simulator ---------- */
+.sim-stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 18px;text-align:center;flex:1;min-width:110px}
+.stat .val{font-size:22px;font-weight:700}
+.stat .lbl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.decision{display:block;width:100%;text-align:left;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin:7px 0;cursor:pointer;color:var(--text);font-size:14.5px}
+.decision:hover{border-color:var(--accent)}
+
+/* ---------- Progress ---------- */
+.progressgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.topicchip{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:13px}
+
+/* ---------- Gamification ---------- */
+#gamebar{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:0 4px 12px}
+.gb-rank{font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+.gb-streak{color:var(--gold);font-weight:700;font-size:12.5px}
+.gb-bar{height:7px;background:var(--bg);border-radius:5px;overflow:hidden;margin:7px 0 5px}
+.gb-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--purple));transition:width .5s}
+.gb-xp{font-size:11px;color:var(--muted)}
+#toasts{position:fixed;bottom:18px;right:18px;z-index:1000;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--bg2);border:1px solid var(--gold);border-radius:10px;padding:12px 18px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.5);opacity:0;transform:translateX(30px);transition:all .35s;max-width:340px}
+.toast.show{opacity:1;transform:translateX(0)}
+.achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.achv{display:flex;gap:10px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12.5px;opacity:.55}
+.achv span{color:var(--muted)}
+.achv.got{opacity:1;border-color:var(--gold)}
+.achv .achicon{font-size:24px;line-height:1.2;color:inherit}
+.certrow{display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:8px 0}
+.certrow.lockedcert{opacity:.55}
+.ranktrack{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.rankchip{font-size:11.5px;padding:3px 9px;border-radius:14px;background:var(--bg3);border:1px solid var(--border);color:var(--muted)}
+.rankchip.got{border-color:var(--accent);color:var(--text)}
+.timeline{max-height:300px;overflow-y:auto}
+.tl-item{padding:6px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.tl-date{color:var(--muted);font-size:11.5px;margin-right:8px}
+.card.coach{border-left:4px solid var(--purple)}
+.coachitem{padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+.coachitem:last-of-type{border-bottom:none}
+.aita{width:100%;min-height:70px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px;font-size:14px;font-family:inherit;margin-bottom:8px;resize:vertical}
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:10px}
+#themetoggle{background:var(--bg3);border:1px solid var(--border);border-radius:8px;cursor:pointer;padding:2px 8px;font-size:14px;float:right}
+svg.ta-interactive:hover{outline:1px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+.breadcrumb{font-size:13px;color:var(--muted);margin-bottom:14px}
+.breadcrumb a{color:var(--accent);cursor:pointer;text-decoration:none}
+.lessonnav{display:flex;justify-content:space-between;margin-top:24px}
+.locknote{background:var(--bg3);border:1px dashed var(--gold);border-radius:8px;padding:10px 14px;font-size:13.5px;color:var(--gold);margin:10px 0}
+.altexp{margin-top:10px}
+.confetti{font-size:40px;text-align:center;margin:10px 0}
+
+/* ---------- Premium polish: typography, motion, depth ---------- */
+h2.pagetitle{letter-spacing:-.02em;font-weight:700}
+.card h3{letter-spacing:-.01em}
+#main>*{animation:pagein .3s ease both}
+@keyframes pagein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:color-mix(in srgb,var(--border) 40%,var(--accent))}
+.btn{transition:filter .15s,transform .1s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.opt,.decision,.navtab,.levelitem{transition:border-color .15s,background .15s,transform .1s}
+.decision:active,.opt:active:not(:disabled){transform:scale(.99)}
+.navtab.active{background:linear-gradient(135deg,var(--accent2),color-mix(in srgb,var(--accent2) 60%,var(--purple)))}
+.stat .val{letter-spacing:-.02em}
+::selection{background:var(--accent2);color:#fff}
+/* keyboard accessibility */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+/* reduced motion */
+@media(prefers-reduced-motion:reduce){
+  *,#main>*{animation:none!important;transition:none!important}
+}
+
+/* ---------- Onboarding ---------- */
+#onboard{position:fixed;inset:0;background:rgba(2,6,12,.72);backdrop-filter:blur(3px);z-index:1200;display:flex;align-items:center;justify-content:center;animation:fadein .3s ease}
+#onboard.bye{opacity:0;transition:opacity .3s}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.ob-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:520px;width:92%;padding:34px 38px;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+.ob-icon{font-size:44px;text-align:center;margin-bottom:8px}
+.ob-card h2{text-align:center;font-size:22px;margin-bottom:12px;letter-spacing:-.02em}
+.ob-card p{font-size:14.5px;color:var(--text);line-height:1.65}
+.ob-dots{display:flex;gap:7px;justify-content:center;margin-top:18px}
+.ob-dots span{width:8px;height:8px;border-radius:50%;background:var(--bg3);border:1px solid var(--border)}
+.ob-dots span.on{background:var(--accent);border-color:var(--accent)}
+
+/* ---------- Command palette (Ctrl+K) ---------- */
+#palette{position:fixed;inset:0;background:rgba(2,6,12,.6);z-index:1100;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh;animation:fadein .15s ease}
+.pal-box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;width:min(560px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.55);overflow:hidden}
+#palInput{width:100%;background:var(--bg3);border:none;border-bottom:1px solid var(--border);color:var(--text);padding:15px 18px;font-size:16px;outline:none}
+#palList{max-height:46vh;overflow-y:auto;padding:6px}
+.pal-item{padding:9px 14px;border-radius:8px;font-size:14px;cursor:pointer}
+.pal-item.sel{background:var(--bg3);outline:1px solid var(--accent)}
+
+/* ---------- Confetti ---------- */
+.confetti-p{position:fixed;top:-30px;z-index:1300;pointer-events:none;animation:confall linear both}
+@keyframes confall{to{transform:translateY(105vh) rotate(340deg);opacity:.7}}
+
+/* ---------- Study heatmap ---------- */
+.heatmap{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px}
+.hm{width:12px;height:12px;border-radius:2.5px;background:var(--bg3);border:1px solid var(--border)}
+.hm1{background:color-mix(in srgb,var(--green) 30%,var(--bg3));border-color:transparent}
+.hm2{background:color-mix(in srgb,var(--green) 55%,var(--bg3));border-color:transparent}
+.hm3{background:color-mix(in srgb,var(--green) 80%,var(--bg3));border-color:transparent}
+.hm4{background:var(--green);border-color:transparent}
+
+@media(max-width:860px){#app{flex-direction:column}#sidebar{width:100%;height:auto;position:static}#main{padding:16px}.heatmap{grid-template-rows:repeat(7,9px);grid-auto-columns:9px;gap:2px}.hm{width:9px;height:9px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="sidebar">
+    <h1>📈 Trading Academy</h1>
+    <div class="tagline">Interactive course · runs 100% offline <button id="themetoggle" title="Toggle light/dark mode">🌓</button></div>
+    <div id="gamebar"></div>
+    <div class="navtabs" role="navigation" aria-label="Main navigation">
+      <div class="navtab" data-tab="dashboard" role="button" tabindex="0">🏠 Home</div>
+      <div class="navtab" data-tab="course" role="button" tabindex="0">📚 Course</div>
+      <div class="navtab" data-tab="simulator" role="button" tabindex="0">🎮 Simulator</div>
+      <div class="navtab" data-tab="trainer" role="button" tabindex="0">📐 Trainer</div>
+      <div class="navtab" data-tab="flashcards" role="button" tabindex="0">🃏 Flashcards</div>
+      <div class="navtab" data-tab="review" role="button" tabindex="0">🔁 Review</div>
+      <div class="navtab" data-tab="journal" role="button" tabindex="0">📓 Journal</div>
+      <div class="navtab" data-tab="awards" role="button" tabindex="0">🏅 Awards</div>
+      <div class="navtab" data-tab="brokers" role="button" tabindex="0">🏦 Brokers</div>
+      <div class="navtab" data-tab="progress" role="button" tabindex="0">📊 Progress</div>
+    </div>
+    <div id="levellist"></div>
+  </div>
+  <div id="main"></div>
+</div>
+<script src="js/bus.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/charts.js"></script>
+<script src="data/levels01-04.js"></script>
+<script src="data/levels05-08.js"></script>
+<script src="data/levels09-12.js"></script>
+<script src="data/levels13-16.js"></script>
+<script src="data/levels17-20.js"></script>
+<script src="data/scenarios.js"></script>
+<script src="data/achievements.js"></script>
+<script src="data/broker-guide.js"></script>
+<script src="js/gamification.js"></script>
+<script src="js/adaptive.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/chartgen.js"></script>
+<script src="js/trainer.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/simulator.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/engine.js"></script>
+<script>
+// PWA: enables install + offline caching when served over http(s).
+// When opened via file:// the app is already fully offline; SW isn't needed or supported there.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
